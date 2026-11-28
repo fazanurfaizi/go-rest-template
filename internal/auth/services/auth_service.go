@@ -2,7 +2,7 @@ package services
 
 import (
 	"log"
-	"os"
+	"math/rand"
 
 	"github.com/fazanurfaizi/go-rest-template/internal/auth/dto"
 	"github.com/fazanurfaizi/go-rest-template/internal/auth/models"
@@ -11,6 +11,8 @@ import (
 	"github.com/fazanurfaizi/go-rest-template/pkg/errors"
 	"github.com/fazanurfaizi/go-rest-template/pkg/jwt"
 	"github.com/fazanurfaizi/go-rest-template/pkg/logger"
+	"github.com/fazanurfaizi/go-rest-template/pkg/utils"
+	"golang.org/x/crypto/bcrypt"
 )
 
 type AuthService interface {
@@ -23,30 +25,26 @@ type authService struct {
 	logger         logger.Logger
 	userRepository repositories.UserRepository
 	jwtService     jwt.JWTService
+	dummyHash      string
 }
 
 func NewAuthService(
 	config *config.Config,
 	logger logger.Logger,
 	userRepository repositories.UserRepository,
+	jwtService jwt.JWTService,
 ) AuthService {
-	privateKey, err := os.ReadFile("ssl/id_rsa")
+	dummyHashBytes, err := bcrypt.GenerateFromPassword([]byte("dummy-timing-guard-password"), bcrypt.DefaultCost)
 	if err != nil {
-		log.Fatalln(err)
+		log.Fatal(err)
 	}
-
-	publicKey, err := os.ReadFile("ssl/id_rsa.pub")
-	if err != nil {
-		log.Fatalln(err)
-	}
-
-	jwtService := jwt.NewJWTService(config, privateKey, publicKey)
 
 	return &authService{
 		config:         config,
 		logger:         logger,
 		userRepository: userRepository,
 		jwtService:     jwtService,
+		dummyHash:      string(dummyHashBytes),
 	}
 }
 
@@ -56,12 +54,18 @@ func (s *authService) Login(request dto.LoginRequest) (dto.LoginResponse, errors
 
 	user, err := s.userRepository.FindByEmail(request.Email)
 	if err != nil {
-		return response, errors.NewNotFoundError(err.Error())
+		// Still running dummy compare
+		_, _ = utils.ValidateHash(s.dummyHash, request.Password)
+		return response, errors.NewUnauthorizedError(errors.ErrWrongCredentials)
 	}
 
 	validated, err := user.ComparePassword(request.Password)
 	if err != nil {
-		return response, errors.NewNotFoundError(err.Error())
+		_, _ = s.jwtService.GenerateToken(&jwt.JWTDto{
+			ID:    uint(rand.Uint32()),
+			Email: "dummy@mail.com",
+		})
+		return response, errors.NewUnauthorizedError(errors.ErrWrongCredentials)
 	}
 
 	if validated {
@@ -71,13 +75,13 @@ func (s *authService) Login(request dto.LoginRequest) (dto.LoginResponse, errors
 			Email: user.Email,
 		})
 		if err != nil {
-			return response, errors.NewInternalServerError(err.Error())
+			return response, errors.NewUnauthorizedError(errors.ErrWrongCredentials)
 		}
 
 		return response, nil
 	}
 
-	return response, errors.NewInternalServerError(errors.ErrInvalidJWTToken)
+	return response, errors.NewUnauthorizedError(errors.ErrWrongCredentials)
 }
 
 func (s *authService) Register(request dto.RegisterRequesst) (dto.RegisterResponse, errors.RestErr) {

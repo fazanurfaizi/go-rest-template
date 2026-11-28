@@ -21,7 +21,7 @@ func main() {
 		database.Exec(fmt.Sprintf("CREATE SCHEMA IF NOT EXISTS %s;", schema))
 	}
 
-	database.AutoMigrate(
+	err := database.AutoMigrate(
 		&authModels.User{},
 		&authModels.Permission{},
 		&authModels.Role{},
@@ -30,5 +30,9 @@ func main() {
 		&authModels.MenuItem{},
 		&authModels.Menu{},
 	)
+	if err != nil {
+		log.Panic("Migration error")
+	}
+
 	log.Println("Migration complete")
 }

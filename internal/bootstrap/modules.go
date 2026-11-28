@@ -7,6 +7,7 @@ import (
 	"github.com/fazanurfaizi/go-rest-template/pkg"
 	"github.com/fazanurfaizi/go-rest-template/pkg/core"
 	"github.com/fazanurfaizi/go-rest-template/pkg/core/storage"
+	"github.com/fazanurfaizi/go-rest-template/pkg/jwt"
 	"go.uber.org/fx"
 )
 
@@ -20,4 +21,5 @@ var CommonModules = fx.Options(
 	routes.RouteModule,
 	faker.Module,
 	storage.Module,
+	jwt.Module,
 )
