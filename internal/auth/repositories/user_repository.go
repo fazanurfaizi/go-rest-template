@@ -42,7 +42,7 @@ func (u *userRepository) FindAll(ctx *gin.Context) ([]models.User, int64) {
 }
 
 func (u *userRepository) FindById(id uint) (models.User, error) {
-	var user = models.User{}
+	user := models.User{}
 	err := u.Model(user).Where("id = ?", id).First(&user).Error
 	if err != nil {
 		return user, err
@@ -52,7 +52,7 @@ func (u *userRepository) FindById(id uint) (models.User, error) {
 }
 
 func (u *userRepository) FindByEmail(email string) (models.User, error) {
-	var user = models.User{}
+	user := models.User{}
 	err := u.Model(user).Where("email = ?", email).First(&user).Error
 	if err != nil {
 		return user, err
@@ -71,7 +71,7 @@ func (u *userRepository) Create(user *models.User) (models.User, error) {
 }
 
 func (u *userRepository) Update(id uint, user *models.User) (models.User, error) {
-	var updatedUser = models.User{}
+	updatedUser := models.User{}
 	err := u.Model(&updatedUser).Clauses(clause.Returning{}).Where("id = ?", id).First(&updatedUser).Updates(&user).Error
 	if err != nil {
 		return models.User{}, err
@@ -81,7 +81,7 @@ func (u *userRepository) Update(id uint, user *models.User) (models.User, error)
 }
 
 func (u *userRepository) Delete(id uint) error {
-	var user = models.User{}
+	user := models.User{}
 	err := u.Model(user).Where("id = ?", id).First(&user).Delete(&user).Error
 	if err != nil {
 		return err

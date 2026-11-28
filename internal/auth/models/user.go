@@ -10,17 +10,17 @@ import (
 
 type User struct {
 	ID          uint      `gorm:"primarykey"`
-	Name        string    `gorm:"column:name;type:varchar(255);not null" filter:"param:name;searchable;filterable"`
-	Email       string    `gorm:"type:varchar(255);uniqueIndex;no null"`
+	Name        string    `gorm:"column:name;type:varchar(255);not null" filter:"param:name;searchable;filterable" fake:"{name}"`
+	Email       string    `gorm:"type:varchar(255);uniqueIndex;no null"  fake:"{email}"`
 	Password    string    `gorm:"type:varchar(255)"`
 	Avatar      string    `gorm:"type:varchar(255)"`
-	PhoneNumber string    `gorm:"type:varchar(255)"`
-	Address     string    `gorm:"type:text"`
-	City        string    `gorm:"type:varchar(255)"`
-	Country     string    `gorm:"type:varchar(255)"`
-	Gender      string    `gorm:"type:varchar(255)"`
-	Postcode    string    `gorm:"type:varchar(10)"`
-	Birthday    time.Time `gorm:"type:time"`
+	PhoneNumber string    `gorm:"type:varchar(255)"  fake:"{phone}"`
+	Address     string    `gorm:"type:text"  fake:"{address}"`
+	City        string    `gorm:"type:varchar(255)"  fake:"{city}"`
+	Country     string    `gorm:"type:varchar(255)"  fake:"{country}"`
+	Gender      string    `gorm:"type:varchar(255)"  fake:"{gender}"`
+	Postcode    string    `gorm:"type:varchar(10)"  fake:"{zip}"`
+	Birthday    time.Time `gorm:"type:time"  fake:"{date}"`
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
 	DeletedAt   gorm.DeletedAt

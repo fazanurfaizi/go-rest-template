@@ -51,8 +51,8 @@ func NewAuthService(
 }
 
 func (s *authService) Login(request dto.LoginRequest) (dto.LoginResponse, errors.RestErr) {
-	var response = dto.LoginResponse{}
-	var user = models.User{}
+	response := dto.LoginResponse{}
+	user := models.User{}
 
 	user, err := s.userRepository.FindByEmail(request.Email)
 	if err != nil {
@@ -70,7 +70,6 @@ func (s *authService) Login(request dto.LoginRequest) (dto.LoginResponse, errors
 			ID:    user.ID,
 			Email: user.Email,
 		})
-
 		if err != nil {
 			return response, errors.NewInternalServerError(err.Error())
 		}
