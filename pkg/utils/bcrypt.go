@@ -20,8 +20,7 @@ func GenerateHash(password string) (string, error) {
 }
 
 func ValidateHash(hash string, password string) (bool, error) {
-	temp, _ := GenerateHash(password)
-	err := bcrypt.CompareHashAndPassword([]byte(temp), []byte(password))
+	err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
 	if err != nil {
 		return false, err
 	}
