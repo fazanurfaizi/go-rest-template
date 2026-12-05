@@ -32,5 +32,4 @@ func (r *AuthRoutes) Setup() {
 
 	api := r.router.Group("/api/auth")
 	api.POST("/login", r.handler.Login)
-
 }

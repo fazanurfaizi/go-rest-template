@@ -5,6 +5,7 @@ import (
 	"github.com/fazanurfaizi/go-rest-template/internal/auth/repositories"
 	"github.com/fazanurfaizi/go-rest-template/internal/auth/routes"
 	"github.com/fazanurfaizi/go-rest-template/internal/auth/services"
+	"github.com/fazanurfaizi/go-rest-template/internal/contracts"
 	"go.uber.org/fx"
 )
 
@@ -35,14 +36,18 @@ var AuthHandler = fx.Options(
 	fx.Provide(handlers.NewMenuItemHandler),
 	fx.Provide(handlers.NewMasterMenuHandler),
 	fx.Provide(handlers.NewAuthHandler),
+	fx.Provide(handlers.NewJWKSHandler),
 )
 
 // Auth Routes Dependency Injection
 var AuthRoute = fx.Options(
-	fx.Provide(routes.NewUserRoutes),
-	fx.Provide(routes.NewRoleRoutes),
-	fx.Provide(routes.NewPermissionRoutes),
-	fx.Provide(routes.NewMenuItemRoutes),
-	fx.Provide(routes.NewMasterMenuRoutes),
-	fx.Provide(routes.NewAuthRoutes),
+	fx.Provide(
+		fx.Annotate(routes.NewUserRoutes, fx.As(new(contracts.Route)), fx.ResultTags(`group:"routes"`)),
+		fx.Annotate(routes.NewRoleRoutes, fx.As(new(contracts.Route)), fx.ResultTags(`group:"routes"`)),
+		fx.Annotate(routes.NewPermissionRoutes, fx.As(new(contracts.Route)), fx.ResultTags(`group:"routes"`)),
+		fx.Annotate(routes.NewMenuItemRoutes, fx.As(new(contracts.Route)), fx.ResultTags(`group:"routes"`)),
+		fx.Annotate(routes.NewMasterMenuRoutes, fx.As(new(contracts.Route)), fx.ResultTags(`group:"routes"`)),
+		fx.Annotate(routes.NewAuthRoutes, fx.As(new(contracts.Route)), fx.ResultTags(`group:"routes"`)),
+		fx.Annotate(routes.NewJWKSRoutes, fx.As(new(contracts.Route)), fx.ResultTags(`group:"routes"`)),
+	),
 )

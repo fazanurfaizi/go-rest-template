@@ -2,37 +2,29 @@ package routes
 
 import (
 	"github.com/fazanurfaizi/go-rest-template/internal/auth"
-	authRoutes "github.com/fazanurfaizi/go-rest-template/internal/auth/routes"
+	"github.com/fazanurfaizi/go-rest-template/internal/contracts"
 	"go.uber.org/fx"
 )
 
 var RouteModule = fx.Options(
 	auth.AuthRoute,
-	fx.Provide(NewRoutes),
+	fx.Provide(
+		fx.Annotate(
+			NewRoutes,
+			fx.ParamTags(`group:"routes"`),
+		),
+	),
 )
 
-type Route interface {
-	Setup()
-}
+type Routes []contracts.Route
 
-type Routes []Route
+// type RouteParams struct {
+// 	fx.In
+// 	Routes []contracts.Route `group:"routes"`
+// }
 
-func NewRoutes(
-	userRoutes *authRoutes.UserRoutes,
-	roleRoutes *authRoutes.RoleRoutes,
-	permissionRoutes *authRoutes.PermissionRoutes,
-	menuItemRoutes *authRoutes.MenuItemRoutes,
-	masterMenuRoutes *authRoutes.MasterMenuRoutes,
-	authRoutes *authRoutes.AuthRoutes,
-) Routes {
-	return Routes{
-		userRoutes,
-		roleRoutes,
-		permissionRoutes,
-		menuItemRoutes,
-		masterMenuRoutes,
-		authRoutes,
-	}
+func NewRoutes(routes []contracts.Route) Routes {
+	return Routes(routes)
 }
 
 func (routes Routes) Setup() {

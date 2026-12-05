@@ -24,6 +24,7 @@ type Config struct {
 	Jaeger     Jaeger
 	Sentry     Sentry
 	Cloudinary Cloudinary
+	JWT        JWTConfig
 }
 
 // Server config
@@ -134,6 +135,18 @@ type Cloudinary struct {
 	APIKey       string
 	APISecret    string
 	UploadFolder string
+}
+
+// JWT controls local token issuance, key rotation, and JWKS publication.
+type JWTConfig struct {
+	Issuer          string
+	Audience        string
+	KeyID           string
+	PrivateKeyPath  string
+	TTL             time.Duration
+	Leeway          time.Duration
+	RotationOverlap time.Duration
+	JWKSCacheTTL    time.Duration
 }
 
 var globalConfig = Config{}
